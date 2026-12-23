@@ -685,13 +685,13 @@ export class CappyRaceEngine {
     const canDrive = this.phase === 'racing' && !r.finished;
     if (canDrive) {
       if (r.cfg.isLocal && this.opts.mode !== 'attract') {
-        const up = this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.touchInput.accel;
         const down = this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.touchInput.brake;
         const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touchInput.left;
         const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touchInput.right;
         wantJump = this.keys.has('Space') || this.touchInput.jump;
         wantBoost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touchInput.boost;
-        throttle = (up ? 1 : 0) - (down ? 0.65 : 0);
+        // Automatic forward acceleration during active racing; hold S/Down to brake
+        throttle = down ? -0.35 : 1;
         steer = (left ? 1 : 0) - (right ? 1 : 0);
       } else {
         const ai = this.updateAIControls(r, dt);

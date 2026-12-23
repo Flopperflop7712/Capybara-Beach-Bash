@@ -21,6 +21,12 @@
   }
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --banner-safe-bottom: calc(var(--safe-bottom) + 64px);
+  }
+}
+
 @layer base {
   html,
   body,
