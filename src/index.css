@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #0e4a5e;
+    color: #0c2330;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    font-family: inherit;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom crisp scrollbar for overlay panels */
+.cappy-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.cappy-scroll::-webkit-scrollbar-track {
+  background: rgba(12, 35, 48, 0.06);
+  border-radius: 999px;
+}
+.cappy-scroll::-webkit-scrollbar-thumb {
+  background: rgba(12, 35, 48, 0.25);
+  border-radius: 999px;
+}
+.cappy-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(12, 35, 48, 0.4);
+}

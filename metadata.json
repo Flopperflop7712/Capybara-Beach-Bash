@@ -1,0 +1,6 @@
+{
+  "name": "Cappy Beach Bash",
+  "description": "A colorful 3D multiplayer arcade water racing game starring adorable capybaras on ridiculous inflatable vehicles across four tropical tracks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
