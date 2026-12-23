@@ -21,6 +21,7 @@ import {
   CustomizationLoadout,
   GameMode,
   PlayerProfile,
+  PublicRoomSummary,
   RaceResultEntry,
   RoomSnapshot,
   TrackId,
@@ -42,6 +43,7 @@ import {
   claimAchievementApi,
   claimDailyChallengeApi,
   equipLoadoutApi,
+  fetchPublicRooms,
   formatOrdinal,
   formatRaceTime,
   initSessionProfile,
@@ -74,6 +76,8 @@ export default function App() {
 
   // Multiplayer state
   const [mpConnected, setMpConnected] = useState(false);
+  const [mpConnectionError, setMpConnectionError] = useState('');
+  const [publicRooms, setPublicRooms] = useState<PublicRoomSummary[]>([]);
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [mpError, setMpError] = useState('');
 
@@ -113,8 +117,16 @@ export default function App() {
   // Connect Socket.IO client
   useEffect(() => {
     mpClient.connect({
-      onConnect: () => setMpConnected(true),
+      onConnect: () => {
+        setMpConnected(true);
+        setMpConnectionError('');
+      },
       onDisconnect: () => setMpConnected(false),
+      onConnectError: (msg) => {
+        setMpConnected(false);
+        setMpConnectionError(msg);
+      },
+      onPublicRooms: (list) => setPublicRooms(list),
       onRoomUpdate: (snap) => {
         setMpError('');
         setRoom(snap);
@@ -482,6 +494,8 @@ export default function App() {
                   cappyAudio.playClick();
                   setMpError('');
                   setScreen('multiplayer');
+                  fetchPublicRooms().then((list) => setPublicRooms(list));
+                  mpClient.requestPublicRooms();
                 }}
                 className="flex items-center justify-center gap-2.5 rounded-2xl bg-[#0e7490] px-6 py-3 text-sm font-bold text-white shadow-lg hover:bg-[#0c5e75] transition cursor-pointer"
               >
@@ -688,12 +702,19 @@ export default function App() {
         <MultiplayerLobby
           profile={profile}
           connected={mpConnected}
+          connectionError={mpConnectionError}
+          publicRooms={publicRooms}
           room={room}
           error={mpError}
           onBack={() => setScreen('menu')}
           onQuickMatch={(tid) => mpClient.quickMatch(profile.id, profile.username, profile.loadout, tid)}
+          onCreatePublic={(tid) => mpClient.createRoom(profile.id, profile.username, profile.loadout, tid, true)}
           onCreatePrivate={(tid) => mpClient.createRoom(profile.id, profile.username, profile.loadout, tid, false)}
           onJoinCode={(code) => mpClient.joinRoom(code, profile.id, profile.username, profile.loadout)}
+          onRefreshPublicRooms={() => {
+            fetchPublicRooms().then((list) => setPublicRooms(list));
+            mpClient.requestPublicRooms();
+          }}
           onLeaveRoom={() => {
             mpClient.leaveRoom();
             setRoom(null);

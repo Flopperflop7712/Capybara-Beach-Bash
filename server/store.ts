@@ -32,14 +32,28 @@ let db: DatabaseSchema = {
   leaderboards: [],
 };
 
+let diskWritable = true;
+let saveWarned = false;
+
 function ensureDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!diskWritable) return false;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    return true;
+  } catch (err) {
+    diskWritable = false;
+    if (!saveWarned) {
+      saveWarned = true;
+      console.warn('Cappy DB running in memory only (data directory not writable):', err);
+    }
+    return false;
   }
 }
 
 export function loadDatabase() {
-  ensureDir();
+  if (!ensureDir()) return;
   if (fs.existsSync(DB_PATH)) {
     try {
       const raw = fs.readFileSync(DB_PATH, 'utf8');
@@ -57,19 +71,34 @@ export function loadDatabase() {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
-function scheduleSave() {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    try {
-      ensureDir();
-      const tmp = `${DB_PATH}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
-      fs.renameSync(tmp, DB_PATH);
-    } catch (err) {
+function writeDatabaseNow() {
+  if (!ensureDir()) return;
+  try {
+    const tmp = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tmp, DB_PATH);
+  } catch (err) {
+    if (!saveWarned) {
+      saveWarned = true;
       console.error('Failed to save Cappy DB:', err);
     }
+  }
+}
+
+function scheduleSave() {
+  if (saveTimer || !diskWritable) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    writeDatabaseNow();
   }, 150);
+}
+
+export function flushDatabase() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    writeDatabaseNow();
+  }
 }
 
 export function sanitizeUsername(name: unknown): string {

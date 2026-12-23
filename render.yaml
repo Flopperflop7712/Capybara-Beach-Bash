@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: cappy-beach-bash-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Set this in the Render dashboard to your exact Netlify site URL (no trailing slash).
+      # Multiple origins can be comma-separated.
+      - key: ALLOWED_ORIGINS
+        sync: false

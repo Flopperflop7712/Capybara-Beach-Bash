@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Set VITE_SERVER_URL in Netlify Site configuration -> Environment variables
+  # to your deployed multiplayer server URL (no trailing slash), then trigger a redeploy.
 
 [[headers]]
   for = "/assets/*.js"

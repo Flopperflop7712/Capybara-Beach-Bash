@@ -318,6 +318,18 @@ export interface RoomSnapshot {
   maxPlayers: number;
 }
 
+export interface PublicRoomSummary {
+  code: string;
+  trackId: TrackId;
+  laps: number;
+  playerCount: number;
+  realPlayerCount: number;
+  maxPlayers: number;
+  hostName: string;
+  phase: RoomPhase;
+  fillBots: boolean;
+}
+
 export interface RaceResultEntry {
   playerId: string;
   username: string;

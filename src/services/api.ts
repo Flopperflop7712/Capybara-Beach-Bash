@@ -8,9 +8,11 @@ import {
   GameMode,
   LeaderboardEntry,
   PlayerProfile,
+  PublicRoomSummary,
   TrackId,
   VehicleId,
 } from '../../shared/types.ts';
+import { apiUrl } from './serverConfig.ts';
 
 const STORAGE_PLAYER_ID = 'cappy_player_id_v1';
 const STORAGE_PROFILE_CACHE = 'cappy_profile_cache_v1';
@@ -95,7 +97,7 @@ function makeFallbackProfile(): PlayerProfile {
 export async function initSessionProfile(): Promise<PlayerProfile> {
   const playerId = getStoredPlayerId();
   try {
-    const res = await fetch('/api/profile/session', {
+    const res = await fetch(apiUrl('/api/profile/session'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ playerId }),
@@ -114,7 +116,7 @@ export async function updateProfileSettings(
   updates: { username?: string; settings?: Partial<PlayerProfile['settings']> }
 ): Promise<PlayerProfile | null> {
   try {
-    const res = await fetch(`/api/profile/${encodeURIComponent(id)}`, {
+    const res = await fetch(apiUrl(`/api/profile/${encodeURIComponent(id)}`), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
@@ -134,7 +136,7 @@ export async function purchaseItemApi(
   itemId: string
 ): Promise<{ profile?: PlayerProfile; error?: string }> {
   try {
-    const res = await fetch(`/api/profile/${encodeURIComponent(id)}/purchase`, {
+    const res = await fetch(apiUrl(`/api/profile/${encodeURIComponent(id)}/purchase`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ kind, itemId }),
@@ -155,7 +157,7 @@ export async function equipLoadoutApi(
   loadout: Partial<CustomizationLoadout>
 ): Promise<PlayerProfile | null> {
   try {
-    const res = await fetch(`/api/profile/${encodeURIComponent(id)}/equip`, {
+    const res = await fetch(apiUrl(`/api/profile/${encodeURIComponent(id)}/equip`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ loadout }),
@@ -189,7 +191,7 @@ export async function recordRaceResultApi(payload: {
   leveledUp: boolean;
 }> {
   try {
-    const res = await fetch('/api/race/complete', {
+    const res = await fetch(apiUrl('/api/race/complete'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -210,7 +212,7 @@ export async function claimAchievementApi(
   achievementId: string
 ): Promise<PlayerProfile | null> {
   try {
-    const res = await fetch(`/api/profile/${encodeURIComponent(id)}/claim-achievement`, {
+    const res = await fetch(apiUrl(`/api/profile/${encodeURIComponent(id)}/claim-achievement`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ achievementId }),
@@ -229,7 +231,7 @@ export async function claimDailyChallengeApi(
   challengeId: string
 ): Promise<PlayerProfile | null> {
   try {
-    const res = await fetch(`/api/profile/${encodeURIComponent(id)}/claim-daily`, {
+    const res = await fetch(apiUrl(`/api/profile/${encodeURIComponent(id)}/claim-daily`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ challengeId }),
@@ -246,10 +248,21 @@ export async function claimDailyChallengeApi(
 export async function fetchLeaderboards(trackId?: TrackId): Promise<LeaderboardEntry[]> {
   try {
     const q = trackId ? `?trackId=${encodeURIComponent(trackId)}` : '';
-    const res = await fetch(`/api/leaderboards${q}`);
+    const res = await fetch(apiUrl(`/api/leaderboards${q}`));
     if (!res.ok) return [];
     const data = (await res.json()) as { entries: LeaderboardEntry[] };
     return data.entries || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPublicRooms(): Promise<PublicRoomSummary[]> {
+  try {
+    const res = await fetch(apiUrl('/api/rooms'));
+    if (!res.ok) return [];
+    const data = (await res.json()) as { rooms: PublicRoomSummary[] };
+    return Array.isArray(data.rooms) ? data.rooms : [];
   } catch {
     return [];
   }
