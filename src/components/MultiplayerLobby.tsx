@@ -64,10 +64,10 @@ export const MultiplayerLobby: React.FC<MultiplayerLobbyProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 p-4">
-      <div className="w-full max-w-3xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 cappy-modal-safe">
+      <div className="w-full max-w-3xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 overflow-hidden flex flex-col max-h-full">
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-[#0c2330]/10 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-[#0c2330]/10 px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => {

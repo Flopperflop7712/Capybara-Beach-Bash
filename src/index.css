@@ -6,12 +6,28 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Reserve space for the bottom "Powered by Netlify" banner and device gesture bar */
+  --banner-safe-bottom: calc(var(--safe-bottom) + 76px);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --banner-safe-bottom: calc(var(--safe-bottom) + 84px);
+  }
+}
+
 @layer base {
   html,
   body,
   #root {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -28,6 +44,63 @@
   select,
   input {
     font-family: inherit;
+  }
+}
+
+.cappy-menu-safe {
+  padding-top: calc(var(--safe-top) + 1rem);
+  padding-right: calc(var(--safe-right) + 1rem);
+  padding-bottom: var(--banner-safe-bottom);
+  padding-left: calc(var(--safe-left) + 1rem);
+}
+
+@media (min-width: 640px) {
+  .cappy-menu-safe {
+    padding-top: calc(var(--safe-top) + 1.75rem);
+    padding-right: calc(var(--safe-right) + 2rem);
+    padding-left: calc(var(--safe-left) + 2rem);
+  }
+}
+
+.cappy-hud-safe {
+  padding-top: calc(var(--safe-top) + 0.75rem);
+  padding-right: calc(var(--safe-right) + 0.75rem);
+  padding-bottom: var(--banner-safe-bottom);
+  padding-left: calc(var(--safe-left) + 0.75rem);
+}
+
+@media (min-width: 640px) {
+  .cappy-hud-safe {
+    padding-top: calc(var(--safe-top) + 1rem);
+    padding-right: calc(var(--safe-right) + 1.25rem);
+    padding-left: calc(var(--safe-left) + 1.25rem);
+  }
+}
+
+.cappy-modal-safe {
+  padding-top: calc(var(--safe-top) + 0.875rem);
+  padding-right: calc(var(--safe-right) + 0.875rem);
+  padding-bottom: var(--banner-safe-bottom);
+  padding-left: calc(var(--safe-left) + 0.875rem);
+}
+
+.cappy-scroll-safe-bottom {
+  padding-bottom: var(--banner-safe-bottom);
+}
+
+.cappy-touch-bar {
+  bottom: var(--banner-safe-bottom);
+  left: calc(var(--safe-left) + 0.75rem);
+  right: calc(var(--safe-right) + 0.75rem);
+}
+
+.cappy-garage-hint {
+  bottom: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .cappy-garage-hint {
+    bottom: var(--banner-safe-bottom);
   }
 }
 

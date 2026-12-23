@@ -170,58 +170,58 @@ export const GaragePanel: React.FC<GaragePanelProps> = ({
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-[#c8eef7] text-[#0c2330]">
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-4 border-b border-[#0c2330]/10 bg-[#fffaf0]/95 px-5 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-[#0c2330]/10 bg-[#fffaf0]/95 px-3 sm:px-5 py-2.5 sm:py-3" style={{ paddingTop: 'calc(var(--safe-top) + 0.625rem)' }}>
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={() => {
               cappyAudio.playClick();
               onBack();
             }}
-            className="flex items-center gap-1.5 rounded-xl border border-[#0c2330]/15 bg-white px-3.5 py-2 text-sm font-semibold hover:bg-[#f0f9ff] transition cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 rounded-xl border border-[#0c2330]/15 bg-white px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold hover:bg-[#f0f9ff] transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0">
+          <h1 className="font-display text-lg sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0">
             Beach Garage
           </h1>
         </div>
 
-        <div className="flex items-center gap-4 text-sm font-semibold">
+        <div className="flex items-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-semibold">
           <span className="font-mono-num text-[#d97706]">{profile.coins.toLocaleString()} Coins</span>
           <span className="text-[#0c2330]/40" aria-hidden="true">·</span>
-          <span className="font-mono-num text-[#0e7490]">Level {profile.level}</span>
+          <span className="font-mono-num text-[#0e7490]">Lv {profile.level}</span>
         </div>
       </div>
 
       {/* Main Split: 3D Turntable + Right Customization Drawer */}
       <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[1fr_420px]">
         {/* Left: Live 3D Showcase */}
-        <div className="relative min-h-[300px] lg:min-h-0">
+        <div className="relative min-h-[210px] max-h-[34dvh] lg:min-h-0 lg:max-h-none">
           <div ref={mountRef} className="h-full w-full" />
-          <div className="pointer-events-none absolute left-5 top-5 rounded-2xl bg-[#fffaf0]/92 px-4 py-3 shadow-lg border border-[#0c2330]/10 max-w-xs">
-            <div className="font-display text-xl font-extrabold">{activeVehicle.name}</div>
-            <div className="mt-0.5 text-xs text-[#0c2330]/65">{activeVehicle.tagline}</div>
-            <div className="mt-3 space-y-1.5">
+          <div className="pointer-events-none absolute left-3 top-3 sm:left-5 sm:top-5 rounded-2xl bg-[#fffaf0]/92 px-3 py-2 sm:px-4 sm:py-3 shadow-lg border border-[#0c2330]/10 max-w-[230px] sm:max-w-xs">
+            <div className="font-display text-base sm:text-xl font-extrabold">{activeVehicle.name}</div>
+            <div className="mt-0.5 hidden sm:block text-xs text-[#0c2330]/65">{activeVehicle.tagline}</div>
+            <div className="mt-1.5 sm:mt-3 space-y-1 sm:space-y-1.5">
               {STAT_ROWS.map((row) => {
                 const val = activeVehicle.stats[row.key];
                 return (
-                  <div key={row.key} className="flex items-center gap-2 text-[11px]">
-                    <span className="w-24 font-medium text-[#0c2330]/75">{row.label}</span>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#0c2330]/12">
+                  <div key={row.key} className="flex items-center gap-2 text-[10px] sm:text-[11px]">
+                    <span className="w-20 sm:w-24 font-medium text-[#0c2330]/75">{row.label}</span>
+                    <div className="h-1.5 sm:h-2 flex-1 overflow-hidden rounded-full bg-[#0c2330]/12">
                       <div
                         className="h-full rounded-full bg-[#0e7490] transition-all duration-200"
                         style={{ width: `${val * 10}%` }}
                       />
                     </div>
-                    <span className="font-mono-num w-5 text-right font-bold">{val}</span>
+                    <span className="font-mono-num w-4 sm:w-5 text-right font-bold">{val}</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="pointer-events-none absolute bottom-4 left-5 text-xs font-medium text-[#0c2330]/65">
+          <div className="pointer-events-none absolute left-3 sm:left-5 cappy-garage-hint text-[11px] sm:text-xs font-medium text-[#0c2330]/65">
             Drag to rotate 3D preview
           </div>
         </div>
@@ -240,7 +240,7 @@ export const GaragePanel: React.FC<GaragePanelProps> = ({
                   cappyAudio.playClick();
                   setTab(t.id);
                 }}
-                className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                className={`flex-1 rounded-lg px-2 sm:px-3 py-2 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                   tab === t.id
                     ? 'bg-[#0e7490] text-white'
                     : 'text-[#0c2330]/65 hover:bg-[#e0f2fe]'
@@ -251,7 +251,7 @@ export const GaragePanel: React.FC<GaragePanelProps> = ({
             ))}
           </div>
 
-          <div className="cappy-scroll flex-1 overflow-y-auto p-4 space-y-5">
+          <div className="cappy-scroll cappy-scroll-safe-bottom flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-5">
             {tab === 'vehicles' && (
               <>
                 <div className="grid grid-cols-1 gap-2.5">

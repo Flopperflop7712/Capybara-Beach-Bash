@@ -27,6 +27,7 @@ export class CappyGarageEngine {
   private pointerMove: (e: PointerEvent) => void;
   private pointerUp: () => void;
   private resizeHandler: () => void;
+  private resizeObserver: ResizeObserver | null = null;
 
   constructor(container: HTMLDivElement, initialLoadout: CustomizationLoadout) {
     this.container = container;
@@ -140,6 +141,10 @@ export class CappyGarageEngine {
       this.renderer.setSize(nw, nh);
     };
     window.addEventListener('resize', this.resizeHandler);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.resizeHandler());
+      this.resizeObserver.observe(this.container);
+    }
 
     this.lastMs = performance.now();
     this.loop();
@@ -210,6 +215,8 @@ export class CappyGarageEngine {
     window.removeEventListener('pointermove', this.pointerMove);
     window.removeEventListener('pointerup', this.pointerUp);
     window.removeEventListener('resize', this.resizeHandler);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.renderer.dispose();
   }
 }

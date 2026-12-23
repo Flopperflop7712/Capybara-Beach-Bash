@@ -42,10 +42,10 @@ export const LeaderboardsModal: React.FC<LeaderboardsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 p-4">
-      <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="flex items-center justify-between border-b border-[#0c2330]/10 px-6 py-4">
-          <h2 className="font-display text-2xl font-extrabold flex items-center gap-2">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 cappy-modal-safe">
+      <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 overflow-hidden flex flex-col max-h-full">
+        <div className="flex items-center justify-between border-b border-[#0c2330]/10 px-4 sm:px-6 py-3 sm:py-4">
+          <h2 className="font-display text-lg sm:text-2xl font-extrabold flex items-center gap-2">
             <Trophy className="h-6 w-6 text-[#d97706]" />
             Records & Progression
           </h2>
@@ -251,8 +251,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ profile, onClose, 
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-6 space-y-4">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 cappy-modal-safe">
+      <div className="w-full max-w-md max-h-full overflow-y-auto cappy-scroll rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl font-extrabold">Settings</h2>
           <button onClick={onClose} className="rounded-xl p-2 hover:bg-[#0c2330]/8 cursor-pointer">

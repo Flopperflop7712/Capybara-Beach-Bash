@@ -215,6 +215,7 @@ export class CappyRaceEngine {
   private trackBounds = { minX: -100, maxX: 300, minZ: -250, maxZ: 250 };
 
   private resizeHandler: () => void;
+  private resizeObserver: ResizeObserver | null = null;
   private keyDownHandler: (e: KeyboardEvent) => void;
   private keyUpHandler: (e: KeyboardEvent) => void;
   private contextLostHandler: (e: Event) => void;
@@ -432,6 +433,10 @@ export class CappyRaceEngine {
       this.composer?.setSize(w, h);
     };
     window.addEventListener('resize', this.resizeHandler);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.resizeHandler());
+      this.resizeObserver.observe(this.opts.container);
+    }
 
     this.keyDownHandler = (e: KeyboardEvent) => {
       const k = e.code;
@@ -1373,6 +1378,8 @@ export class CappyRaceEngine {
     cancelAnimationFrame(this.frameId);
     clearTimeout(this.frameId);
     window.removeEventListener('resize', this.resizeHandler);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     window.removeEventListener('keydown', this.keyDownHandler);
     window.removeEventListener('keyup', this.keyUpHandler);
     this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLostHandler);

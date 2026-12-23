@@ -99,6 +99,25 @@ export default function App() {
   const screenRef = useRef<ScreenState>('menu');
   screenRef.current = screen;
 
+  const [viewportAutoTouch, setViewportAutoTouch] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768 || (window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth < 1024);
+  });
+
+  useEffect(() => {
+    const updateTouch = () => {
+      setViewportAutoTouch(
+        window.innerWidth < 768 || (window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth < 1024)
+      );
+    };
+    window.addEventListener('resize', updateTouch);
+    window.addEventListener('orientationchange', updateTouch);
+    return () => {
+      window.removeEventListener('resize', updateTouch);
+      window.removeEventListener('orientationchange', updateTouch);
+    };
+  }, []);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
@@ -428,10 +447,10 @@ export default function App() {
   const xpInfo = profile ? computeLevelFromXp(profile.xp) : { level: 1, intoLevel: 0, needed: 250 };
   const isTouchDevice =
     profile?.settings.controlScheme === 'mobile' ||
-    (profile?.settings.controlScheme === 'auto' && typeof window !== 'undefined' && window.innerWidth < 768);
+    (profile?.settings.controlScheme === 'auto' && viewportAutoTouch);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#0e4a5e]">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#0e4a5e]">
       {/* Isolated full-viewport 3D WebGL canvas mount */}
       <div
         ref={canvasMountRef}
@@ -440,23 +459,26 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 rounded-xl bg-[#0c2330] px-4 py-2 text-sm font-semibold text-white shadow-xl border border-white/15">
+        <div
+          className="fixed left-1/2 -translate-x-1/2 z-50 rounded-xl bg-[#0c2330] px-4 py-2 text-sm font-semibold text-white shadow-xl border border-white/15 max-w-[90vw] text-center"
+          style={{ top: 'calc(var(--safe-top) + 1rem)' }}
+        >
           {toast}
         </div>
       )}
 
       {/* MAIN MENU OVERLAY */}
       {screen === 'menu' && (
-        <div className="fixed inset-0 z-10 flex flex-col justify-between p-5 sm:p-8 pointer-events-none">
+        <div className="fixed inset-0 z-10 flex flex-col justify-between gap-4 cappy-menu-safe pointer-events-none overflow-y-auto cappy-scroll">
           {/* Clean Top Strip */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="pointer-events-auto font-display text-xl font-extrabold tracking-tight text-[#0c2330] bg-[#fffaf0]/92 px-4 py-2 rounded-2xl border border-[#0c2330]/10 shadow-md whitespace-nowrap">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 shrink-0">
+            <div className="pointer-events-auto font-display text-base sm:text-xl font-extrabold tracking-tight text-[#0c2330] bg-[#fffaf0]/92 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl border border-[#0c2330]/10 shadow-md whitespace-nowrap">
               Cappy Beach Bash
             </div>
 
             {profile && (
-              <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-[#fffaf0]/92 px-4 py-2 text-sm font-semibold text-[#0c2330] border border-[#0c2330]/10 shadow-md">
-                <span className="truncate max-w-[130px]">{profile.username}</span>
+              <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 rounded-2xl bg-[#fffaf0]/92 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-[#0c2330] border border-[#0c2330]/10 shadow-md">
+                <span className="truncate max-w-[100px] sm:max-w-[130px]">{profile.username}</span>
                 <span className="text-[#0c2330]/35" aria-hidden="true">·</span>
                 <span className="font-mono-num text-[#0e7490]">Lv {xpInfo.level}</span>
                 <span className="text-[#0c2330]/35" aria-hidden="true">·</span>
@@ -466,17 +488,17 @@ export default function App() {
           </div>
 
           {/* Center-Left Hero Title & Navigation Stack */}
-          <div className="pointer-events-auto max-w-md space-y-5 my-auto">
-            <div className="space-y-1.5 drop-shadow-[0_2px_12px_rgba(255,255,255,0.45)]">
-              <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-[1.02] tracking-tight text-[#0c2330]" style={{ textWrap: 'balance' }}>
+          <div className="pointer-events-auto max-w-md space-y-3 sm:space-y-5 my-auto shrink-0">
+            <div className="space-y-1 sm:space-y-1.5 drop-shadow-[0_2px_12px_rgba(255,255,255,0.45)]">
+              <h1 className="font-display text-4xl sm:text-6xl font-extrabold leading-[1.02] tracking-tight text-[#0c2330]" style={{ textWrap: 'balance' }}>
                 Cappy Beach Bash
               </h1>
-              <p className="text-base font-semibold text-[#0c2330]/82 max-w-sm">
+              <p className="text-sm sm:text-base font-semibold text-[#0c2330]/82 max-w-sm">
                 Race adorable capybaras on inflatable floats across four tropical water circuits.
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 max-w-[270px]">
+            <div className="flex flex-col gap-2 sm:gap-2.5 max-w-[270px]">
               <button
                 onClick={() => {
                   cappyAudio.playClick();
@@ -549,7 +571,7 @@ export default function App() {
           </div>
 
           {/* Quiet bottom track selector preview */}
-          <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
             {TRACKS.map((t) => (
               <button
                 key={t.id}
@@ -557,7 +579,7 @@ export default function App() {
                   cappyAudio.playClick();
                   setSelectedTrack(t.id);
                 }}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer shadow-sm ${
+                className={`rounded-xl px-3 py-1.5 sm:px-3.5 text-xs font-bold transition cursor-pointer shadow-sm ${
                   selectedTrack === t.id
                     ? 'bg-[#0c2330] text-white'
                     : 'bg-[#fffaf0]/88 text-[#0c2330] hover:bg-white'
@@ -572,8 +594,8 @@ export default function App() {
 
       {/* PLAY MODE & TRACK SELECTOR */}
       {screen === 'play_picker' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-6 space-y-5 max-h-[90vh] overflow-y-auto cappy-scroll">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/55 cappy-modal-safe">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-5 sm:p-6 space-y-4 sm:space-y-5 max-h-full overflow-y-auto cappy-scroll">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl font-extrabold">Choose Game Mode</h2>
               <button onClick={() => setScreen('menu')} className="rounded-xl p-2 hover:bg-[#0c2330]/8 cursor-pointer">
@@ -785,8 +807,8 @@ export default function App() {
 
       {/* RESULTS SCREEN */}
       {screen === 'results' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/62 p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-6 space-y-5 max-h-[90vh] overflow-y-auto cappy-scroll">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0c2330]/62 cappy-modal-safe">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#fffaf0] text-[#0c2330] shadow-2xl border border-[#0c2330]/12 p-5 sm:p-6 space-y-4 sm:space-y-5 max-h-full overflow-y-auto cappy-scroll">
             <div className="text-center">
               <div className="text-xs font-semibold text-[#0e7490]">
                 {TRACK_MAP[activeTrackId]?.name}
