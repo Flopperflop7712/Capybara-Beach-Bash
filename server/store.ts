@@ -10,7 +10,7 @@ import {
   generateDailyChallenges,
   todayResetKey,
 } from '../shared/gameData.ts';
-import {
+import type {
   CustomizationLoadout,
   GameMode,
   LeaderboardEntry,

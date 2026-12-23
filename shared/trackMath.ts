@@ -1,4 +1,4 @@
-import { TrackDef, Vec3 } from './types.ts';
+import type { TrackDef, Vec3 } from './types.ts';
 
 export interface TrackSample {
   t: number;

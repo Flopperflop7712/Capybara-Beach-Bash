@@ -7,7 +7,7 @@ import {
   findClosestOnTrack,
   getStartGridTransform,
 } from '../shared/trackMath.ts';
-import {
+import type {
   AIDifficulty,
   CustomizationLoadout,
   RacerStatePacket,

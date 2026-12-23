@@ -15,7 +15,7 @@ import {
   recordRaceCompletion,
   updateProfileUsernameAndSettings,
 } from './server/store.ts';
-import { TrackId } from './shared/types.ts';
+import type { TrackId } from './shared/types.ts';
 
 async function startServer() {
   loadDatabase();
