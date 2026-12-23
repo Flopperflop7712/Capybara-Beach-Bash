@@ -172,9 +172,11 @@ async function startServer() {
     }
   }
 
-  const port = Number(process.env.PORT || 3000);
+  const parsedPort = Number.parseInt(process.env.PORT ?? '3000', 10);
+  const port = Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 3000;
   server.listen(port, '0.0.0.0', () => {
-    console.log(`Cappy Beach Bash server listening on http://0.0.0.0:${port}`);
+    const mode = isProd ? 'production' : 'development';
+    console.log(`Cappy Beach Bash server listening on http://0.0.0.0:${port} (${mode})`);
   });
 
   const shutdown = (signal: string) => {

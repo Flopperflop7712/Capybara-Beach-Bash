@@ -115,6 +115,7 @@ interface ServerRoom {
   disconnectTimers: Map<string, ReturnType<typeof setTimeout>>;
   lapStartTimes: Map<string, number>;
   lastTMap: Map<string, number>;
+  lastPacketTs: Map<string, number>;
   createdAt: number;
 }
 
@@ -406,6 +407,7 @@ function leaveCurrentRoom(io: Server, socket: Socket, permanent: boolean) {
   if (permanent) {
     room.players.delete(player.id);
     room.latestStates.delete(player.id);
+    room.lastPacketTs.delete(player.id);
     const existingTimer = room.disconnectTimers.get(player.id);
     if (existingTimer) {
       clearTimeout(existingTimer);
@@ -437,6 +439,7 @@ function leaveCurrentRoom(io: Server, socket: Socket, permanent: boolean) {
       if (p && !p.connected) {
         currentRoom.players.delete(p.id);
         currentRoom.latestStates.delete(p.id);
+        currentRoom.lastPacketTs.delete(p.id);
         const remainingReal = Array.from(currentRoom.players.values()).filter((x) => !x.isBot);
         if (remainingReal.length === 0) {
           if (currentRoom.countdownTimer) clearTimeout(currentRoom.countdownTimer);
@@ -477,8 +480,6 @@ export function attachRaceServer(httpServer: HttpServer) {
     pingTimeout: 20000,
     maxHttpBufferSize: 1e5,
   });
-
-  const lastPacketTsByActor = new Map<string, number>();
 
   function joinRoomInternal(
     socket: Socket,
@@ -566,6 +567,7 @@ export function attachRaceServer(httpServer: HttpServer) {
       disconnectTimers: new Map(),
       lapStartTimes: new Map(),
       lastTMap: new Map(),
+      lastPacketTs: new Map(),
       createdAt: Date.now(),
     };
     rooms.set(code, room);
@@ -680,6 +682,7 @@ export function attachRaceServer(httpServer: HttpServer) {
       room.latestStates.clear();
       room.lapStartTimes.clear();
       room.lastTMap.clear();
+      room.lastPacketTs.clear();
       // Remove bots when returning to lobby so slots show real players cleanly
       for (const [id, p] of room.players) {
         if (p.isBot) room.players.delete(id);
@@ -712,10 +715,9 @@ export function attachRaceServer(httpServer: HttpServer) {
 
       if (!Number.isFinite(packet.x) || !Number.isFinite(packet.z)) return;
       const now = Date.now();
-      const rateKey = `${room.code}:${actorId}`;
-      const prevTs = lastPacketTsByActor.get(rateKey) ?? 0;
+      const prevTs = room.lastPacketTs.get(actorId) ?? 0;
       if (now - prevTs < MAX_STATE_PACKET_MIN_INTERVAL_MS) return;
-      lastPacketTsByActor.set(rateKey, now);
+      room.lastPacketTs.set(actorId, now);
 
       const safeX = clampFinite(packet.x, -2000, 2000, 0);
       const safeY = clampFinite(packet.y, -200, 400, 0);
